@@ -200,6 +200,8 @@ cd $HOME/tess
 uv run tess-publisher --console --trace --config config.toml
 ``` 
 
+Ouput should be similar to this:
+
 ```bash
 2025-12-03 14:48:56,654 [INFO    ] [root] ============== tesspublisher.client 0.1.dev43+gd95d6553a.d20251203 ==============
 2025-12-03 14:48:56,655 [INFO    ] [stars111] Using SerialProtocol
