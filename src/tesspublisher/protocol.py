@@ -69,26 +69,20 @@ class StreamProtocol(asyncio.Protocol):
 
     def data_received(self, data: bytes) -> None:
         # Accumulate incoming bytes
+        now = datetime.now(timezone.utc)
         self._buffer.extend(data)
-        # Process all complete lines currently in buffer
-        while True:
-            idx = self._buffer.find(self.newline)
-            if idx == -1:
-                break  # no full line yet
-            now = datetime.now(timezone.utc)
-            # Extract one line including newline
-            line = self._buffer[: idx + len(self.newline)]
-            del self._buffer[: idx + len(self.newline)]  # delete extracted line from buffer
-            message = line.decode(self.encoding, errors="replace")
-            if (
-                self.on_data_received is not None
-                and not self.on_data_received.cancelled()
-                and not self.on_data_received.done()
-            ):
-                self.log.debug(message)
-                self.on_data_received.set_result((now, message))
-                # Only fulfill one waiter; caller can call next_message() again.
-                break
+        line, delim, self._buffer = self._buffer.partition(self.newline)
+        if len(delim) == 0: # delimiter not found
+            self._buffer = line # recover old buffer
+            return
+        message = line.decode(self.encoding, errors="ignore")
+        if (
+            self.on_data_received is not None
+            and not self.on_data_received.cancelled()
+            and not self.on_data_received.done()
+        ):
+            self.log.debug(message)
+            self.on_data_received.set_result((now, message))
 
 
 class SerialProtocol(StreamProtocol):
