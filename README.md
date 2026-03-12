@@ -76,9 +76,9 @@ Some configuration values are read at runtime via enviroment variables (mostly c
 
 ```bash
 # These are needed for the systemd service
-PATH=/home/pi/tess/.venv/bin:/usr/local/bin:/usr/bin:/bin
 PYTHONIOENCODING=utf-8
 VIRTUAL_ENV=/home/pi/tess/.venv
+PATH=${VIRTUAL_ENV}/bin:/usr/local/bin:/usr/bin:/bin
 
 # MQTT stuff
 MQTT_TRANSPORT=tcp
