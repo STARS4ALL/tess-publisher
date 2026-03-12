@@ -71,11 +71,11 @@ class StreamProtocol(asyncio.Protocol):
         # Accumulate incoming bytes
         now = datetime.now(timezone.utc)
         self._buffer.extend(data)
-        line, delim, self._buffer = self._buffer.partition(self.newline)
-        if len(delim) == 0: # delimiter not found
-            self._buffer = line # recover old buffer
+        line, delim, self._buffer = self._buffer.rpartition(self.newline)
+        if len(line) == 0: # delimiter not found
+            self.log.info("len = %d", len(self._buffer))
             return
-        message = line.decode(self.encoding, errors="ignore")
+        message = line.decode(self.encoding, errors="ignore").strip()
         if (
             self.on_data_received is not None
             and not self.on_data_received.cancelled()
